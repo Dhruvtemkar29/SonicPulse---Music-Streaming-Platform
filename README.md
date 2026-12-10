@@ -7,6 +7,11 @@ A modern, dark-themed music streaming web application inspired by Spotify, built
 2. **Enhanced Playlist Management (`/playlists`)**: Create, rename, and delete playlists; add/remove songs with duplicate-song prevention; search, sort, and filter by category.
 3. **Listening Activity Dashboard (`/stats`)**: View total listening time, total plays, top tracks, top artists, favourite genres, and weekly listening activity charts (powered by Recharts).
 4. **Functional Music Player**: Play/pause, next/previous, seekable progress bar, duration, volume control, and clear playback error handling.
+5. **Scene Sessions (`/sessions`)**: Start a timed, mood-and-activity mix for focus, driving, exercise, or a slower morning. The session timer continues while navigating the app.
+6. **Taste Atlas (`/atlas`)**: Explore a mood-by-genre map and returning artists built from your listening history.
+7. **Listening Rooms (`/rooms`)**: Create or join a room by code, add tracks to a shared queue, vote, and synchronize playback through periodic API polling.
+8. **Recommendation Feedback (`/discover`)**: See why a track was recommended; like tracks to rank similar artists, genres, and moods higher, or dislike them to remove them from future mixes.
+9. **Listening Moments (`/moments`)**: Save personal notes and moods alongside tracks, then revisit or remove them later.
 
 ## How to Run
 

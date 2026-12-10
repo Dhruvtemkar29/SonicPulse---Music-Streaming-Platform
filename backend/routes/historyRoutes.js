@@ -10,10 +10,12 @@ router.get('/', authMiddleware, async (req, res) => {
   try {
     if (!req.userId) return res.status(200).json({ success: true, data: [] });
 
+    const requestedLimit = Number.parseInt(req.query.limit, 10) || 12;
+    const limit = Math.min(250, Math.max(1, requestedLimit));
     const history = await ListeningHistory.find({ userId: req.userId })
       .populate('songId')
       .sort({ playedAt: -1 })
-      .limit(12);
+      .limit(limit);
 
     res.status(200).json({ success: true, data: history });
   } catch (error) {

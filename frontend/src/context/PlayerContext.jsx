@@ -5,6 +5,7 @@ const PlayerContext = createContext(null);
 
 export function PlayerProvider({ children }) {
   const audioRef = useRef(new Audio());
+  const sessionTimerRef = useRef(null);
   const analyserRef = useRef(null);
   const audioCtxRef = useRef(null);
   const sourceConnectedRef = useRef(false);
@@ -18,6 +19,7 @@ export function PlayerProvider({ children }) {
   const [audioError, setAudioError] = useState(null);
   const [isShuffle, setIsShuffle] = useState(false);
   const [repeatMode, setRepeatMode] = useState('off'); // 'off' | 'all' | 'one'
+  const [sessionEndsAt, setSessionEndsAt] = useState(null);
 
   const currentSong = currentIndex >= 0 && queue[currentIndex] ? queue[currentIndex] : null;
 
@@ -109,6 +111,25 @@ export function PlayerProvider({ children }) {
       setQueue([song]);
       setCurrentIndex(0);
     }
+  }, []);
+
+  const startTimedSession = useCallback((songs, durationMinutes) => {
+    if (!songs?.length || !Number.isFinite(durationMinutes) || durationMinutes <= 0) return false;
+    if (sessionTimerRef.current) clearTimeout(sessionTimerRef.current);
+    const endsAt = Date.now() + durationMinutes * 60 * 1000;
+    setSessionEndsAt(endsAt);
+    playSong(songs[0], songs);
+    sessionTimerRef.current = setTimeout(() => {
+      audioRef.current.pause();
+      setIsPlaying(false);
+      setSessionEndsAt(null);
+      sessionTimerRef.current = null;
+    }, durationMinutes * 60 * 1000);
+    return true;
+  }, [playSong]);
+
+  useEffect(() => () => {
+    if (sessionTimerRef.current) clearTimeout(sessionTimerRef.current);
   }, []);
 
   const togglePlay = useCallback(() => {
@@ -214,8 +235,10 @@ export function PlayerProvider({ children }) {
         audioError,
         isShuffle,
         repeatMode,
+        sessionEndsAt,
         analyserRef,
         playSong,
+        startTimedSession,
         togglePlay,
         nextSong,
         prevSong,

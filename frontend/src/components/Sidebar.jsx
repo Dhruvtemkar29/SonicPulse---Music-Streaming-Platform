@@ -13,12 +13,20 @@ import {
   User,
   ChevronLeft,
   ChevronRight,
+  Waves,
+  Compass,
+  Radio,
+  BookmarkPlus,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/search', label: 'Search', icon: Search },
   { to: '/discover', label: 'Discover', icon: Sparkles },
+  { to: '/sessions', label: 'Scene Sessions', icon: Waves },
+  { to: '/atlas', label: 'Taste Atlas', icon: Compass },
+  { to: '/rooms', label: 'Listening Rooms', icon: Radio },
+  { to: '/moments', label: 'Moments', icon: BookmarkPlus },
   { to: '/playlists', label: 'Playlists', icon: ListMusic },
   { to: '/artists', label: 'Artists', icon: Mic2 },
   { to: '/stats', label: 'Stats', icon: BarChart3 },

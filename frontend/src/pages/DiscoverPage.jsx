@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
@@ -8,8 +8,10 @@ import {
   CloudRain,
   Coffee,
   Zap,
+  ThumbsUp,
+  ThumbsDown,
 } from 'lucide-react';
-import { getRecommendations, saveToLibrary, updatePreferences } from '../services/api';
+import { getRecommendations, saveToLibrary, sendRecommendationFeedback, updatePreferences } from '../services/api';
 import SongCard from '../components/SongCard';
 
 const MOOD_CARDS = [
@@ -29,9 +31,9 @@ export default function DiscoverPage({ onNotify }) {
   const [genre, setGenre] = useState('All');
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState({});
 
-  const fetchRecommendations = async (shuffle = false) => {
-    setLoading(true);
+  const fetchRecommendations = useCallback(async (shuffle = false) => {
     try {
       const res = await getRecommendations({
         mood,
@@ -45,11 +47,24 @@ export default function DiscoverPage({ onNotify }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [mood, activity, genre, onNotify]);
 
   useEffect(() => {
-    fetchRecommendations(false);
-  }, [mood, activity, genre]);
+    let active = true;
+    getRecommendations({ mood, activity, genre, shuffle: 'false' })
+      .then((response) => {
+        if (active) setSongs(response.data || []);
+      })
+      .catch(() => {
+        if (active) onNotify('error', 'Failed to load recommendations.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [mood, activity, genre, onNotify]);
 
   const handleSavePreferences = async () => {
     try {
@@ -70,6 +85,17 @@ export default function DiscoverPage({ onNotify }) {
       onNotify('success', `Saved "${song.title}" to your Library.`);
     } catch (err) {
       onNotify('error', err.response?.data?.message || 'Already saved in Library.');
+    }
+  };
+
+  const handleFeedback = async (song, sentiment) => {
+    try {
+      await sendRecommendationFeedback({ songId: song._id, sentiment });
+      setFeedback((previous) => ({ ...previous, [song._id]: sentiment }));
+      if (sentiment === 'dislike') setSongs((previous) => previous.filter((item) => item._id !== song._id));
+      onNotify('success', sentiment === 'like' ? 'We’ll look for more tracks like this.' : 'We’ll show you fewer tracks like this.');
+    } catch (error) {
+      onNotify('error', error.response?.data?.message || 'Could not save your recommendation feedback.');
     }
   };
 
@@ -97,7 +123,10 @@ export default function DiscoverPage({ onNotify }) {
           </button>
           <button
             type="button"
-            onClick={() => fetchRecommendations(true)}
+            onClick={() => {
+              setLoading(true);
+              fetchRecommendations(true);
+            }}
             className="inline-flex items-center gap-2 rounded-full bg-zinc-900 dark:bg-lime-400 px-5 py-2 text-xs font-bold text-lime-400 dark:text-zinc-950 shadow-md hover:scale-105 transition-transform"
           >
             <RefreshCw className="h-4 w-4" />
@@ -121,7 +150,10 @@ export default function DiscoverPage({ onNotify }) {
                 type="button"
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.97 }}
-                onClick={() => setMood(m.name)}
+                onClick={() => {
+                  setLoading(true);
+                  setMood(m.name);
+                }}
                 className={`relative overflow-hidden rounded-2xl p-4 text-left transition-all ${
                   active
                     ? `bg-gradient-to-br ${m.gradient} text-white shadow-lg ring-2 ring-lime-400/60`
@@ -147,7 +179,10 @@ export default function DiscoverPage({ onNotify }) {
               <button
                 key={a}
                 type="button"
-                onClick={() => setActivity(a)}
+                onClick={() => {
+                  setLoading(true);
+                  setActivity(a);
+                }}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   activity === a
                     ? 'bg-violet-600 text-white shadow-sm'
@@ -169,7 +204,10 @@ export default function DiscoverPage({ onNotify }) {
               <button
                 key={g}
                 type="button"
-                onClick={() => setGenre(g)}
+                onClick={() => {
+                  setLoading(true);
+                  setGenre(g);
+                }}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   genre === g
                     ? 'bg-zinc-900 dark:bg-lime-400 text-lime-400 dark:text-zinc-950 shadow-sm'
@@ -210,7 +248,16 @@ export default function DiscoverPage({ onNotify }) {
             className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
           >
             {songs.map((song) => (
-              <SongCard key={song._id} song={song} songList={songs} onSave={handleSaveSong} />
+              <div key={song._id} className="min-w-0">
+                <SongCard song={song} songList={songs} onSave={handleSaveSong} />
+                <div className="mt-2 flex min-h-9 items-center justify-between gap-2 px-1">
+                  <span className="min-w-0 truncate text-[11px] text-zinc-500" title={song.recommendationReason}>{song.recommendationReason || 'Picked for your mix'}</span>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button type="button" title="More like this" aria-label={`More like ${song.title}`} onClick={() => handleFeedback(song, 'like')} className={`rounded p-1.5 transition-colors ${feedback[song._id] === 'like' ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/30'}`}><ThumbsUp className="h-3.5 w-3.5" /></button>
+                    <button type="button" title="Less like this" aria-label={`Less like ${song.title}`} onClick={() => handleFeedback(song, 'dislike')} className="rounded p-1.5 text-zinc-400 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"><ThumbsDown className="h-3.5 w-3.5" /></button>
+                  </div>
+                </div>
+              </div>
             ))}
           </motion.div>
         )}

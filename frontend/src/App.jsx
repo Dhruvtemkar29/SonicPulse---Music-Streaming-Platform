@@ -18,6 +18,10 @@ import StatsPage from './pages/StatsPage';
 import LibraryPage from './pages/LibraryPage';
 import ArtistsPage from './pages/ArtistsPage';
 import ProfilePage from './pages/ProfilePage';
+import SceneSessionsPage from './pages/SceneSessionsPage';
+import TasteAtlasPage from './pages/TasteAtlasPage';
+import ListeningRoomsPage from './pages/ListeningRoomsPage';
+import ListeningMomentsPage from './pages/ListeningMomentsPage';
 
 function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -149,6 +153,10 @@ function AppShell() {
             <Route path="/" element={<HomePage onNotify={handleNotify} />} />
             <Route path="/search" element={<SearchPage onNotify={handleNotify} />} />
             <Route path="/discover" element={<DiscoverPage onNotify={handleNotify} />} />
+            <Route path="/sessions" element={<SceneSessionsPage onNotify={handleNotify} />} />
+            <Route path="/atlas" element={<TasteAtlasPage onNotify={handleNotify} />} />
+            <Route path="/rooms" element={<ListeningRoomsPage onNotify={handleNotify} />} />
+            <Route path="/moments" element={<ListeningMomentsPage onNotify={handleNotify} />} />
             <Route path="/playlists" element={<PlaylistsPage onNotify={handleNotify} />} />
             <Route path="/artists" element={<ArtistsPage onNotify={handleNotify} />} />
             <Route path="/stats" element={<StatsPage onNotify={handleNotify} />} />

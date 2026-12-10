@@ -12,6 +12,8 @@ const libraryRoutes = require('./routes/libraryRoutes');
 const statsRoutes = require('./routes/statsRoutes');
 const historyRoutes = require('./routes/historyRoutes');
 const preferencesRoutes = require('./routes/preferencesRoutes');
+const momentsRoutes = require('./routes/momentsRoutes');
+const roomsRoutes = require('./routes/roomsRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -44,6 +46,8 @@ app.use('/api/library', libraryRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/history', historyRoutes);
 app.use('/api/preferences', preferencesRoutes);
+app.use('/api/moments', momentsRoutes);
+app.use('/api/rooms', roomsRoutes);
 
 // 404 Handler
 app.use((req, res) => {
