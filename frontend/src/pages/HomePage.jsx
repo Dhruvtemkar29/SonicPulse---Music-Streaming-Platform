@@ -1,27 +1,31 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Play, ChevronRight, Flame, Heart, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { getSongs, getHistory, getStats, saveToLibrary } from '../services/api';
+import { Play, ChevronRight, Flame, Heart, ArrowRight, ListMusic, Sparkles, Mic2, Clock } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { getSongs, getPlaylists, getHistory, getStats, saveToLibrary } from '../services/api';
 import { usePlayer } from '../context/PlayerContext';
 
 export default function HomePage({ onNotify }) {
   const [featuredSongs, setFeaturedSongs] = useState([]);
+  const [playlists, setPlaylists] = useState([]);
   const [recentHistory, setRecentHistory] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const { playSong } = usePlayer();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const loadHome = async () => {
       setLoading(true);
       try {
-        const [songsRes, historyRes, statsRes] = await Promise.all([
+        const [songsRes, playlistsRes, historyRes, statsRes] = await Promise.all([
           getSongs({ featured: 'true' }),
+          getPlaylists(),
           getHistory(),
           getStats(),
         ]);
         setFeaturedSongs(songsRes.data || []);
+        setPlaylists((playlistsRes.data || []).slice(0, 4));
         setRecentHistory(historyRes.data || []);
         setStats(statsRes.data);
       } catch {
@@ -286,6 +290,167 @@ export default function HomePage({ onNotify }) {
           </div>
         </div>
       </div>
+
+      {/* Row 3: Recommended Playlists */}
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-base font-extrabold text-zinc-900 dark:text-white">
+            <ListMusic className="h-4 w-4 text-sky-500" />
+            Recommended Playlists
+          </h2>
+          <Link
+            to="/playlists"
+            className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+          >
+            Manage All
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {playlists.map((pl) => (
+            <div
+              key={pl._id}
+              className="group rounded-3xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-zinc-900/50 backdrop-blur-xl p-4 shadow-sm hover:border-sky-400/60 hover:shadow-lg transition-all"
+            >
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-zinc-200 dark:bg-zinc-800">
+                <img
+                  src={pl.coverUrl}
+                  alt={pl.name}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                {pl.songs?.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => playSong(pl.songs[0], pl.songs)}
+                    aria-label={`Play ${pl.name}`}
+                    className="absolute bottom-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-sky-500 dark:bg-sky-400 text-white dark:text-black shadow-lg opacity-0 translate-y-1 transition-all group-hover:opacity-100 group-hover:translate-y-0"
+                  >
+                    <Play className="h-4 w-4 fill-current ml-0.5" />
+                  </button>
+                )}
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <h3 className="truncate text-sm font-bold text-zinc-900 dark:text-white">
+                  {pl.name}
+                </h3>
+                <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold text-sky-600 dark:text-sky-400">
+                  {pl.category}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                {pl.songs?.length || 0} tracks
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Row 4: Explore by Mood & Genre */}
+      <section className="rounded-3xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-zinc-900/50 backdrop-blur-xl p-5 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-sky-500" />
+            <h2 className="text-sm font-extrabold text-zinc-900 dark:text-white">
+              Explore by Mood &amp; Genre
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {['Happy', 'Relaxed', 'Energetic', 'Lo-fi', 'Pop', 'Rock', 'Classical', 'Hip-Hop'].map(
+              (tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => navigate('/discover')}
+                  className="rounded-full border border-zinc-200 dark:border-white/10 bg-white/80 dark:bg-zinc-800/80 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                >
+                  {tag}
+                </button>
+              )
+            )}
+          </div>
+        </div>
+      </section>
+      {/* Row 5: Top Artists */}
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-base font-extrabold text-zinc-900 dark:text-white">
+            <Mic2 className="h-4 w-4 text-sky-500" />
+            Top Artists
+          </h2>
+          <Link
+            to="/artists"
+            className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+          >
+            View All
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+          {featuredSongs.slice(0, 6).map((song) => (
+            <button
+              key={`artist-${song._id}`}
+              type="button"
+              onClick={() => playSong(song, featuredSongs)}
+              className="group flex flex-col items-center rounded-3xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-zinc-900/50 backdrop-blur-xl p-4 text-center shadow-sm hover:border-sky-400/60 hover:shadow-md transition-all"
+            >
+              <img
+                src={song.coverUrl}
+                alt={song.artist}
+                className="h-16 w-16 rounded-full object-cover ring-2 ring-sky-400/40 group-hover:scale-105 transition-transform"
+              />
+              <p className="mt-2.5 truncate w-full text-xs font-bold text-zinc-900 dark:text-white">
+                {song.artist}
+              </p>
+              <p className="text-[10px] text-zinc-500 dark:text-zinc-400">{song.genre}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Row 6: Recently Played */}
+      {recentHistory.length > 0 && (
+        <section>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-base font-extrabold text-zinc-900 dark:text-white">
+              <Clock className="h-4 w-4 text-sky-500" />
+              Recently Played
+            </h2>
+            <Link
+              to="/stats"
+              className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+            >
+              Listening Stats
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {recentHistory.slice(0, 6).map((entry) =>
+              entry.songId ? (
+                <button
+                  key={entry._id}
+                  type="button"
+                  onClick={() => playSong(entry.songId, featuredSongs)}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-zinc-900/50 backdrop-blur-xl p-3 text-left hover:border-sky-400/60 transition-all"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={entry.songId.coverUrl}
+                      alt={entry.songId.title}
+                      className="h-11 w-11 rounded-xl object-cover shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-zinc-900 dark:text-white">
+                        {entry.songId.title}
+                      </p>
+                      <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                        {entry.songId.artist}
+                      </p>
+                    </div>
+                  </div>
+                  <Play className="h-3.5 w-3.5 text-sky-500 fill-current shrink-0" />
+                </button>
+              ) : null
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
