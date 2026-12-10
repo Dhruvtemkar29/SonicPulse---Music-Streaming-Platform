@@ -1,0 +1,30 @@
+# SonicPulse — Full-Stack Music Streaming App (MERN)
+
+A modern, dark-themed music streaming web application inspired by Spotify, built with **MongoDB, Express.js, React.js (Vite + Tailwind CSS), and Node.js**.
+
+## Key Features
+1. **Smart Music Discovery (`/discover`)**: Filter tracks by **Mood** (Happy, Sad, Relaxed, Energetic), **Activity** (Studying, Gym, Travelling, Working), and **Genre** (Pop, Rock, Lo-fi, Classical, Hip-Hop), refresh recommendations, save preferences, and save tracks to your Library.
+2. **Enhanced Playlist Management (`/playlists`)**: Create, rename, and delete playlists; add/remove songs with duplicate-song prevention; search, sort, and filter by category.
+3. **Listening Activity Dashboard (`/stats`)**: View total listening time, total plays, top tracks, top artists, favourite genres, and weekly listening activity charts (powered by Recharts).
+4. **Functional Music Player**: Play/pause, next/previous, seekable progress bar, duration, volume control, and clear playback error handling.
+
+## How to Run
+
+### 1. Start MongoDB
+Ensure MongoDB is running locally on `mongodb://127.0.0.1:27017` (or update `MONGODB_URI` in `backend/.env`).
+
+### 2. Start the Backend
+```bash
+cd backend
+npm install
+npm run dev
+```
+The backend will auto-seed sample songs, playlists, preferences, and 7 days of listening history on first run at `http://localhost:5000`.
+
+### 3. Start the Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` in your browser.
