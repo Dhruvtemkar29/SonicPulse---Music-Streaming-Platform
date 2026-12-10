@@ -33,3 +33,7 @@ npm install
 npm run dev
 ```
 Open `http://localhost:5173` in your browser.
+
+## Deploy on Render
+
+The repository includes a Render Blueprint in `render.yaml`. Create a MongoDB Atlas database, then in Render choose **New + → Blueprint** and connect this repository. When prompted, provide the Atlas connection string for `MONGODB_URI`; Render generates `JWT_SECRET` automatically. Keep the Atlas URI in Render's environment settings and never commit it. The Blueprint builds the Vite frontend and serves it from the Express service, so the deployed app and API share one URL.

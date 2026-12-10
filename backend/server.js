@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 
 const seedDatabase = require('./seed');
 const authRoutes = require('./routes/authRoutes');
@@ -48,6 +49,15 @@ app.use('/api/history', historyRoutes);
 app.use('/api/preferences', preferencesRoutes);
 app.use('/api/moments', momentsRoutes);
 app.use('/api/rooms', roomsRoutes);
+
+if (process.env.NODE_ENV === 'production') {
+  const frontendDistPath = path.join(__dirname, '../frontend/dist');
+  app.use(express.static(frontendDistPath));
+  app.get('/{*path}', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  });
+}
 
 // 404 Handler
 app.use((req, res) => {
